@@ -4,47 +4,91 @@ import "../styles/global.css";
 interface Props {
     title?: string;
     description?: string;
+    /** Image de partage (LinkedIn, X, WhatsApp…) : chemin dans public/ ou URL complète. */
+    image?: string;
+    imageAlt?: string;
+    type?: "website" | "article" | "profile";
+    /** Données structurées schema.org (JSON-LD) propres à la page. */
+    jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+    noindex?: boolean;
 }
 
+const SITE_NAME = "Engongomo Emmanuel - Portfolio";
+
 const {
-    title = "Portfolio - Développeur Web",
-    description = "Portfolio personnel de développeur web fullstack spécialisé en développement moderne",
+    title = "Engongomo Emmanuel | Développeur Full-Stack",
+    description = "Portfolio d'Engongomo Emmanuel, développeur full-stack et apprenti en Mastère Architecte Web.",
+    image = "/og-image.png",
+    imageAlt = "Engongomo Emmanuel - Développeur Full-Stack",
+    type = "website",
+    jsonLd,
+    noindex = false,
 } = Astro.props;
+
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(Astro.url.pathname, site).href;
+const imageUrl = new URL(image, site).href;
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+
+// Google Analytics : mets ton propre identifiant dans la variable PUBLIC_GA_ID
+// (fichier .env en local, et réglages du projet sur Vercel).
+const gaId = import.meta.env.PUBLIC_GA_ID;
+// Code de vérification Google Search Console (optionnel).
+const gscVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 ---
 
 <!doctype html>
 <html lang="fr">
     <head>
         <meta charset="UTF-8" />
-        <meta name="description" content={description} />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <meta name="author" content="Engongomo Emmanuel" />
+        <link rel="canonical" href={canonical} />
+        <meta
+            name="robots"
+            content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"}
+        />
+        {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
+
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="sitemap" href="/sitemap-index.xml" />
+        <meta name="theme-color" content="#0a0e13" />
         <meta name="generator" content={Astro.generator} />
 
-        <!-- Open Graph / Facebook -->
-        <meta property="og:type" content="website" />
+        <!-- Open Graph (LinkedIn, Facebook, WhatsApp…) -->
+        <meta property="og:type" content={type} />
+        <meta property="og:site_name" content={SITE_NAME} />
+        <meta property="og:locale" content="fr_FR" />
+        <meta property="og:url" content={canonical} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
+        <meta property="og:image" content={imageUrl} />
+        <meta property="og:image:alt" content={imageAlt} />
 
-        <!-- Twitter -->
-        <meta property="twitter:card" content="summary_large_image" />
-        <meta property="twitter:title" content={title} />
-        <meta property="twitter:description" content={description} />
+        <!-- Twitter / X -->
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={imageUrl} />
+        <meta name="twitter:image:alt" content={imageAlt} />
 
-        <title>{title}</title>
+        {jsonLdList.map((data) => (
+            <script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />
+        ))}
 
-        <!-- Google tag (gtag.js) -->
-        <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-NCC3V49NHS"></script>
-        <script>
-            // @ts-ignore
-            window.dataLayer = window.dataLayer || [];
-            // @ts-ignore
-            function gtag(){dataLayer.push(arguments);}
-            // @ts-ignore
-            gtag('js', new Date());
-            // @ts-ignore
-            gtag('config', 'G-NCC3V49NHS');
-        </script>
+        {gaId && (
+            <>
+                <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+                <script is:inline define:vars={{ gaId }}>
+                    window.dataLayer = window.dataLayer || [];
+                    function gtag() { dataLayer.push(arguments); }
+                    gtag("js", new Date());
+                    gtag("config", gaId);
+                </script>
+            </>
+        )}
     </head>
     <body class="overflow-x-hidden">
         <slot />

@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard · Portfolio</title>
+<style>
+  :root {
+    --bg: #0a0e13; --panel: #141619; --panel2: #191c1f; --line: #2a2f36;
+    --text: #e6e8eb; --muted: #999ea7; --primary: #1a75ff; --primary-d: #0052b3;
+    --ok: #22c55e; --warn: #f59e0b; --err: #ef4444; --r: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--primary); }
+  header.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: rgba(10,14,19,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header.top h1 { font-size: 16px; margin: 0; font-weight: 700; }
+  header.top .spacer { flex: 1; }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.dirty { color: var(--warn); }
+  .status.saved { color: var(--ok); }
+  .btn { border: 1px solid var(--line); background: var(--panel2); padding: 7px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: #3d444d; background: #20242a; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  .btn.primary:hover { background: var(--primary-d); }
+  .btn.danger { color: var(--err); }
+  .btn.small { padding: 3px 9px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .layout { display: grid; grid-template-columns: 300px 1fr; min-height: calc(100vh - 57px); }
+  aside { border-right: 1px solid var(--line); padding: 16px; background: var(--panel); }
+  aside .list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .item { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: var(--r); cursor: pointer; border: 1px solid transparent; }
+  .item:hover { background: var(--panel2); }
+  .item.active { background: var(--panel2); border-color: var(--primary); }
+  .item img, .item .ph { width: 52px; height: 36px; object-fit: cover; border-radius: 6px; background: #222; flex: none; }
+  .item .meta { min-width: 0; flex: 1; }
+  .item .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .s { font-size: 12px; color: var(--muted); }
+  .item .moves { display: flex; flex-direction: column; }
+  .item .moves button { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 4px; line-height: 1.1; }
+  .item .moves button:hover { color: var(--text); }
+  main { padding: 24px 32px 80px; max-width: 980px; }
+  .empty { color: var(--muted); padding: 60px 0; text-align: center; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+  .card h2 { font-size: 15px; margin: 0 0 4px; }
+  .card .hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  label.f { display: block; margin-bottom: 14px; }
+  label.f > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+  label.f > span b { color: var(--err); font-weight: 400; }
+  input[type=text], input[type=url], select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,117,255,.18); }
+  textarea { resize: vertical; min-height: 70px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > input { flex: 1; }
+  .preview-img { margin-top: 8px; max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid var(--line); display: block; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px; border-radius: 999px; background: #10233f; color: #80b3ff; font-size: 13px; }
+  .chip button { background: none; border: 0; color: inherit; cursor: pointer; padding: 0 4px; font-size: 15px; line-height: 1; }
+  .chips input { flex: 1; min-width: 160px; border: 0; background: transparent; padding: 4px; box-shadow: none !important; }
+  .sub { border: 1px solid var(--line); border-radius: var(--r); padding: 14px; margin-bottom: 10px; background: var(--panel2); }
+  .sub .head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .sub .head input { flex: 1; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .shot { border: 1px solid var(--line); border-radius: var(--r); background: var(--panel2); overflow: hidden; }
+  .shot img { width: 100%; height: 120px; object-fit: cover; display: block; background: #222; }
+  .shot .body { padding: 8px; display: grid; gap: 6px; }
+  .actions-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+  .actions-bar h2 { margin: 0 auto 0 0; font-size: 22px; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 20px; width: min(900px, 92vw); }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h3 { margin: 0 0 12px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-height: 60vh; overflow: auto; }
+  .gallery button { padding: 0; border: 2px solid transparent; border-radius: 8px; background: var(--panel2); cursor: pointer; overflow: hidden; text-align: left; }
+  .gallery button:hover { border-color: var(--primary); }
+  .gallery img { width: 100%; height: 95px; object-fit: cover; display: block; }
+  .gallery span { display: block; font-size: 11px; padding: 4px 6px; color: var(--muted); word-break: break-all; }
+  .changes { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; max-height: 180px; overflow: auto; white-space: pre-wrap; }
+  .toast { position: fixed; bottom: 20px; right: 20px; padding: 12px 16px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.4); max-width: 420px; white-space: pre-wrap; z-index: 50; }
+  .toast.err { border-color: var(--err); }
+  .toast.ok { border-color: var(--ok); }
+  .kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--line); } .grid2 { grid-template-columns: 1fr; } main { padding: 18px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Dashboard · Portfolio</h1>
+  <span id="status" class="status">Chargement…</span>
+  <span class="spacer"></span>
+  <button class="btn" id="btnReload" title="Recharger depuis le fichier">Annuler les modifs</button>
+  <button class="btn primary" id="btnSave">Enregistrer <span class="kbd">Ctrl+S</span></button>
+  <button class="btn" id="btnPublish">Publier en ligne…</button>
+</header>
+
+<div class="layout">
+  <aside>
+    <button class="btn primary" id="btnNew" style="width:100%">+ Nouveau projet</button>
+    <div class="list" id="list"></div>
+  </aside>
+  <main id="editor"><p class="empty">Sélectionne un projet ou crée-en un nouveau.</p></main>
+</div>
+
+<dialog id="dlgGallery">
+  <h3>Choisir une image</h3>
+  <p class="hint" style="color:var(--muted);margin-top:-6px">Images présentes dans <code>public/projects/</code>.</p>
+  <div class="gallery" id="gallery"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-close>Fermer</button></div>
+</dialog>
+
+<dialog id="dlgPublish">
+  <h3>Publier les modifications</h3>
+  <p style="color:var(--muted);margin-top:-6px">Crée un commit avec <b>uniquement</b> le fichier des projets et les images, puis l'envoie sur GitHub (<code>git push</code>). Ton hébergeur redéploiera le site automatiquement.</p>
+  <div id="pubInfo" class="changes">Chargement…</div>
+  <label class="f" style="margin-top:14px"><span>Message du commit</span><input type="text" id="pubMsg" placeholder="Mise à jour des projets du portfolio" /></label>
+  <div class="row" style="justify-content:flex-end">
+    <button class="btn" data-close>Annuler</button>
+    <button class="btn primary" id="btnDoPublish">Publier</button>
+  </div>
+</dialog>
+
+<input type="file" id="fileInput" accept="image/*" hidden />
+
+<script>
+const DEV_SITE = 'http://localhost:4321';
+let projects = [];
+let current = -1;
+let dirty = false;
+
+const $ = (s, el = document) => el.querySelector(s);
+const h = (tag, attrs = {}, ...children) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k in el && typeof v !== 'string') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of children.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+  return el;
+};
+
+function toast(msg, kind = 'ok', ms = 3500) {
+  const t = h('div', { class: `toast ${kind}` }, msg);
+  document.body.append(t);
+  setTimeout(() => t.remove(), ms);
+}
+
+function setStatus(text, cls = '') { const s = $('#status'); s.textContent = text; s.className = `status ${cls}`; }
+function markDirty() { dirty = true; setStatus('● Modifications non enregistrées', 'dirty'); renderList(); }
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.error || `Erreur ${r.status}`), { data });
+  return data;
+}
+
+const slugify = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+// ---------- Chargement / enregistrement ----------
+async function load() {
+  projects = await api('/api/projects');
+  dirty = false;
+  setStatus('À jour', 'saved');
+  if (current >= projects.length) current = projects.length - 1;
+  if (current < 0 && projects.length) current = 0;
+  renderList(); renderEditor();
+}
+
+function clean(p) {
+  // Retire les champs vides pour garder un JSON propre.
+  const out = {};
+  for (const [k, v] of Object.entries(p)) {
+    if (v == null || v === '') continue;
+    if (Array.isArray(v) && !v.length && k !== 'technologies') continue;
+    if (k === 'detailedContent') {
+      const d = clean(v);
+      if (d.technical) d.technical = d.technical.filter((t) => t.title || t.items.length);
+      if (d.assets && !d.assets.title && !d.assets.items?.length) delete d.assets;
+      if (Object.keys(d).length) out[k] = { introduction: '', ...d };
+      continue;
+    }
+    out[k] = v;
+  }
+  return out;
+}
+
+async function save() {
+  try {
+    const payload = projects.map(clean);
+    await api('/api/projects', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    projects = payload; dirty = false;
+    setStatus('✓ Enregistré', 'saved');
+    toast('Projets enregistrés dans src/data/projects.json');
+    renderList(); renderEditor();
+  } catch (e) { toast(e.message, 'err', 6000); }
+}
+
+// ---------- Liste ----------
+function renderList() {
+  const list = $('#list'); list.replaceChildren();
+  projects.forEach((p, i) => {
+    const move = (d) => (e) => {
+      e.stopPropagation();
+      const j = i + d; if (j < 0 || j >= projects.length) return;
+      [projects[i], projects[j]] = [projects[j], projects[i]];
+      if (current === i) current = j; else if (current === j) current = i;
+      markDirty(); renderEditor();
+    };
+    list.append(h('div', { class: `item ${i === current ? 'active' : ''}`, onclick: () => { current = i; renderList(); renderEditor(); } },
+      p.image ? h('img', { src: p.image, alt: '', loading: 'lazy' }) : h('div', { class: 'ph' }),
+      h('div', { class: 'meta' }, h('div', { class: 't' }, p.title || 'Sans titre'), h('div', { class: 's' }, `${p.category} · ${p.slug || '—'}`)),
+      h('div', { class: 'moves' },
+        h('button', { title: 'Monter', onclick: move(-1) }, '▲'),
+        h('button', { title: 'Descendre', onclick: move(1) }, '▼'))));
+  });
+}
+
+// ---------- Champs réutilisables ----------
+function field(label, obj, key, { type = 'text', area = false, rows = 4, required = false, hint, onInput } = {}) {
+  const input = area ? h('textarea', { rows }) : h('input', { type });
+  input.value = obj[key] ?? '';
+  input.addEventListener('input', () => { obj[key] = input.value; markDirty(); onInput?.(input.value); });
+  return h('label', { class: 'f' }, h('span', {}, label, required ? h('b', {}, ' *') : null, hint ? ` — ${hint}` : null), input);
+}
+
+// Liste de lignes éditées dans une zone de texte (une ligne = un élément).
+function linesField(label, obj, key, { rows = 6, hint } = {}) {
+  const ta = h('textarea', { rows });
+  ta.value = (obj[key] || []).join('\n');
+  ta.addEventListener('input', () => { obj[key] = ta.value.split('\n').filter((l) => l.trim()); markDirty(); });
+  return h('label', { class: 'f' }, h('span', {}, label, h('i', {}, ` — une ligne par élément${hint ? `, ${hint}` : ''}`)), ta);
+}
+
+function imageField(label, obj, key, { required = false } = {}) {
+  const input = h('input', { type: 'text', placeholder: '/projects/mon-image.png ou https://…' });
+  input.value = obj[key] ?? '';
+  const img = h('img', { class: 'preview-img', alt: '' });
+  const refresh = () => { img.src = input.value; img.style.display = input.value ? '' : 'none'; };
+  const set = (v) => { input.value = v; obj[key] = v; markDirty(); refresh(); };
+  input.addEventListener('input', () => { obj[key] = input.value; markDirty(); refresh(); });
+  img.onerror = () => { img.style.display = 'none'; };
+  refresh();
+  return h('label', { class: 'f' },
+    h('span', {}, label, required ? h('b', {}, ' *') : null),
+    h('div', { class: 'row' }, input,
+      h('button', { type: 'button', class: 'btn', onclick: (e) => { e.preventDefault(); pickImage(set); } }, 'Galerie'),
+      h('button', { type: 'button', class: 'btn', onclick: (e) => { e.preventDefault(); uploadImage(set); } }, 'Téléverser')),
+    img);
+}
+
+function chipsField(label, obj, key) {
+  obj[key] ||= [];
+  const box = h('div', { class: 'chips' });
+  const input = h('input', { type: 'text', placeholder: 'Ajouter puis Entrée (ex. React)' });
+  const draw = () => {
+    box.replaceChildren(...obj[key].map((t, i) => h('span', { class: 'chip' }, t,
+      h('button', { type: 'button', title: 'Retirer', onclick: () => { obj[key].splice(i, 1); markDirty(); draw(); } }, '×'))), input);
+  };
+  const add = () => {
+    const vals = input.value.split(',').map((v) => v.trim()).filter(Boolean);
+    if (!vals.length) return;
+    for (const v of vals) if (!obj[key].includes(v)) obj[key].push(v);
+    input.value = ''; markDirty(); draw(); input.focus();
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); }
+    if (e.key === 'Backspace' && !input.value && obj[key].length) { obj[key].pop(); markDirty(); draw(); input.focus(); }
+  });
+  input.addEventListener('blur', add);
+  draw();
+  return h('div', { class: 'f', style: 'margin-bottom:14px' }, h('span', { style: 'display:block;font-size:13px;color:var(--muted);margin-bottom:5px' }, label), box);
+}
+
+// ---------- Images ----------
+async function pickImage(onPick) {
+  const dlg = $('#dlgGallery'); const g = $('#gallery');
+  g.replaceChildren(h('p', {}, 'Chargement…'));
+  dlg.showModal();
+  const imgs = await api('/api/images');
+  g.replaceChildren(...imgs.map((src) => h('button', { type: 'button', onclick: () => { onPick(src); dlg.close(); } },
+    h('img', { src, alt: '', loading: 'lazy' }), h('span', {}, src.replace('/projects/', '')))));
+}
+
+function uploadImage(onDone) {
+  const fi = $('#fileInput');
+  fi.value = '';
+  fi.onchange = async () => {
+    const file = fi.files[0]; if (!file) return;
+    try {
+      setStatus('Envoi de l’image…');
+      const r = await api(`/api/upload?name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file });
+      onDone(r.path);
+      toast(`Image ajoutée : public${r.path}`);
+    } catch (e) { toast(e.message, 'err'); setStatus('Erreur', 'dirty'); }
+  };
+  fi.click();
+}
+
+// ---------- Éditeur ----------
+function renderEditor() {
+  const root = $('#editor');
+  const p = projects[current];
+  if (!p) { root.replaceChildren(h('p', { class: 'empty' }, 'Sélectionne un projet ou crée-en un nouveau.')); return; }
+  p.detailedContent ||= { introduction: '' };
+  const d = p.detailedContent;
+  d.technical ||= [];
+  d.assets ||= { title: '', items: [] };
+  p.screenshots ||= [];
+
+  const titleH = h('h2', {}, p.title || 'Nouveau projet');
+  let slugTouched = !!p.slug && p.slug !== slugify(p.title || '');
+  const slugInput = field('Slug (adresse de la page)', p, 'slug', { required: true, hint: 'minuscules et tirets', onInput: () => { slugTouched = true; } });
+
+  // --- En-tête & actions
+  const head = h('div', { class: 'actions-bar' }, titleH,
+    h('a', { class: 'btn', href: `${DEV_SITE}/projects/${p.slug}`, target: '_blank', title: 'Nécessite `npm run dev`' }, 'Aperçu ↗'),
+    h('button', { class: 'btn', onclick: () => {
+      const copy = structuredClone(p); copy.title += ' (copie)'; copy.slug = `${p.slug}-copie`;
+      projects.splice(current + 1, 0, copy); current++; markDirty(); renderEditor();
+    } }, 'Dupliquer'),
+    h('button', { class: 'btn danger', onclick: () => {
+      if (!confirm(`Supprimer « ${p.title} » ?\n(Rien n'est définitif tant que tu n'as pas enregistré.)`)) return;
+      projects.splice(current, 1); current = Math.min(current, projects.length - 1); markDirty(); renderEditor();
+    } }, 'Supprimer'));
+
+  // --- Infos générales
+  const general = h('section', { class: 'card' },
+    h('h2', {}, 'Informations générales'), h('p', { class: 'hint' }, 'Affichées sur la carte du projet en page d’accueil.'),
+    field('Titre', p, 'title', { required: true, onInput: (v) => {
+      titleH.textContent = v || 'Nouveau projet';
+      if (!slugTouched) { p.slug = slugify(v); $('input', slugInput).value = p.slug; }
+    } }),
+    h('div', { class: 'grid2' }, slugInput,
+      h('label', { class: 'f' }, h('span', {}, 'Catégorie'), (() => {
+        const s = h('select', {}, h('option', { value: 'web' }, 'Web'), h('option', { value: 'mobile' }, 'Mobile'));
+        s.value = p.category || 'web';
+        s.onchange = () => { p.category = s.value; markDirty(); };
+        return s;
+      })())),
+    field('Description courte', p, 'description', { area: true, rows: 3, required: true }),
+    chipsField('Technologies', p, 'technologies'));
+
+  // --- Images
+  const images = h('section', { class: 'card' },
+    h('h2', {}, 'Images'), h('p', { class: 'hint' }, 'Image principale de la carte. L’image « thème clair » est optionnelle.'),
+    h('div', { class: 'grid2' }, imageField('Image principale', p, 'image', { required: true }), imageField('Image thème clair (optionnel)', p, 'imageLight')));
+
+  // --- Liens
+  const links = h('section', { class: 'card' },
+    h('h2', {}, 'Liens'),
+    h('div', { class: 'grid2' },
+      field('Dépôt GitHub', p, 'github', { type: 'url' }),
+      field('Site / démo en ligne', p, 'demo', { type: 'url' })),
+    field('Texte du bouton démo', p, 'demoLabel', { hint: 'par défaut « Voir la démo »' }));
+
+  // --- Captures
+  const shotsBox = h('div', { class: 'shots' });
+  const drawShots = () => shotsBox.replaceChildren(...p.screenshots.map((s, i) => {
+    const name = h('input', { type: 'text', placeholder: 'Nom (ex. Dashboard)' }); name.value = s.name;
+    name.oninput = () => { s.name = name.value; markDirty(); };
+    return h('div', { class: 'shot' }, h('img', { src: s.path, alt: '' }),
+      h('div', { class: 'body' }, name,
+        h('div', { class: 'row' },
+          h('button', { class: 'btn small', disabled: i === 0, onclick: () => { [p.screenshots[i - 1], p.screenshots[i]] = [p.screenshots[i], p.screenshots[i - 1]]; markDirty(); drawShots(); } }, '◀'),
+          h('button', { class: 'btn small', disabled: i === p.screenshots.length - 1, onclick: () => { [p.screenshots[i + 1], p.screenshots[i]] = [p.screenshots[i], p.screenshots[i + 1]]; markDirty(); drawShots(); } }, '▶'),
+          h('span', { style: 'flex:1' }),
+          h('button', { class: 'btn small danger', onclick: () => { p.screenshots.splice(i, 1); markDirty(); drawShots(); } }, 'Retirer'))));
+  }));
+  drawShots();
+  const addShot = (path) => { p.screenshots.push({ name: '', path }); markDirty(); drawShots(); };
+  const shots = h('section', { class: 'card' },
+    h('h2', {}, 'Captures d’écran'), h('p', { class: 'hint' }, 'Affichées dans la page de détail du projet.'),
+    shotsBox,
+    h('div', { class: 'row', style: 'margin-top:12px' },
+      h('button', { class: 'btn', onclick: () => uploadImage(addShot) }, '+ Téléverser une capture'),
+      h('button', { class: 'btn', onclick: () => pickImage(addShot) }, '+ Depuis la galerie')));
+
+  // --- Sections techniques
+  const techBox = h('div');
+  const drawTech = () => techBox.replaceChildren(...d.technical.map((t, i) => h('div', { class: 'sub' },
+    h('div', { class: 'head' },
+      (() => { const inp = h('input', { type: 'text', placeholder: 'Titre de la section (ex. Frontend – Next.js)' }); inp.value = t.title; inp.oninput = () => { t.title = inp.value; markDirty(); }; return inp; })(),
+      h('button', { class: 'btn small', disabled: i === 0, onclick: () => { [d.technical[i - 1], d.technical[i]] = [d.technical[i], d.technical[i - 1]]; markDirty(); drawTech(); } }, '▲'),
+      h('button', { class: 'btn small', disabled: i === d.technical.length - 1, onclick: () => { [d.technical[i + 1], d.technical[i]] = [d.technical[i], d.technical[i + 1]]; markDirty(); drawTech(); } }, '▼'),
+      h('button', { class: 'btn small danger', onclick: () => { d.technical.splice(i, 1); markDirty(); drawTech(); } }, 'Supprimer')),
+    linesField('Points', t, 'items', { rows: 5 }))));
+  drawTech();
+
+  const details = h('section', { class: 'card' },
+    h('h2', {}, 'Page de détail'),
+    h('p', { class: 'hint' }, 'Astuce : **texte** met en gras, `code` affiche du code. Laisse une ligne vide pour séparer les paragraphes.'),
+    field('Introduction', d, 'introduction', { area: true, rows: 7 }),
+    linesField('Fonctionnalités', d, 'features', { rows: 8, hint: 'commence par « • » pour un sous-point' }),
+    h('h2', { style: 'margin-top:8px' }, 'Sections techniques'),
+    techBox,
+    h('button', { class: 'btn', style: 'margin-bottom:16px', onclick: () => { d.technical.push({ title: '', items: [] }); markDirty(); drawTech(); } }, '+ Ajouter une section technique'),
+    field('Workflow / méthode de travail', d, 'workflow', { area: true, rows: 5 }),
+    field('Monitoring / qualité', d, 'monitoring', { area: true, rows: 4 }),
+    h('div', { class: 'sub' },
+      field('Titre du bloc « Architecture » (optionnel)', d.assets, 'title'),
+      linesField('Éléments', d.assets, 'items', { rows: 4 })));
+
+  root.replaceChildren(head, general, images, links, shots, details);
+}
+
+// ---------- Publication ----------
+async function openPublish() {
+  if (dirty && confirm('Tu as des modifications non enregistrées. Les enregistrer d’abord ?')) await save();
+  const dlg = $('#dlgPublish'); const info = $('#pubInfo');
+  info.textContent = 'Chargement…'; dlg.showModal();
+  try {
+    const g = await api('/api/git');
+    const lines = g.changes.map((c) => `${c.code === '??' ? 'nouveau ' : 'modifié '} ${c.file}`);
+    info.textContent = `Branche : ${g.branch}\n` + (lines.length ? lines.join('\n') : 'Aucun changement à publier.')
+      + (g.ahead ? `\n${g.ahead} commit(s) déjà prêts à être envoyés.` : '');
+    $('#btnDoPublish').disabled = !lines.length && !g.ahead;
+  } catch (e) { info.textContent = e.message; }
+}
+
+async function doPublish() {
+  const btn = $('#btnDoPublish'); btn.disabled = true; btn.textContent = 'Publication…';
+  try {
+    const r = await api('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: $('#pubMsg').value }) });
+    $('#dlgPublish').close();
+    toast(`Publié sur GitHub ✓ (${r.committed.length} fichier(s))`, 'ok', 5000);
+  } catch (e) { $('#pubInfo').textContent = e.message; }
+  btn.disabled = false; btn.textContent = 'Publier';
+}
+
+// ---------- Événements ----------
+$('#btnNew').onclick = () => {
+  projects.unshift({ slug: '', title: '', description: '', image: '', technologies: [], category: 'web', screenshots: [], detailedContent: { introduction: '' } });
+  current = 0; markDirty(); renderEditor();
+  $('#editor input')?.focus();
+};
+$('#btnSave').onclick = save;
+$('#btnReload').onclick = () => { if (!dirty || confirm('Annuler toutes les modifications non enregistrées ?')) load(); };
+$('#btnPublish').onclick = openPublish;
+$('#btnDoPublish').onclick = doPublish;
+document.querySelectorAll('dialog [data-close]').forEach((b) => b.onclick = () => b.closest('dialog').close());
+document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } });
+window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+load().catch((e) => { setStatus('Erreur de chargement', 'dirty'); toast(e.message, 'err', 8000); });
+</script>
+</body>
+</html>

@@ -9,11 +9,77 @@ import Skills from "../components/Skills.astro";
 // import TechWatch from "../components/TechWatch.astro";
 import Contact from "../components/Contact.astro";
 import Footer from "../components/Footer.astro";
+import { projects } from "../data/projects";
+
+const site = Astro.site!.href;
+
+// Données structurées : aident Google à comprendre qui tu es (nom, métier, liens, compétences).
+const jsonLd = [
+	{
+		"@context": "https://schema.org",
+		"@type": "WebSite",
+		name: "Engongomo Emmanuel - Portfolio",
+		url: site,
+		inLanguage: "fr-FR",
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "ProfilePage",
+		url: site,
+		mainEntity: {
+			"@type": "Person",
+			"@id": `${site}#person`,
+			name: "Engongomo Emmanuel",
+			jobTitle: "Développeur Full-Stack",
+			description:
+				"Développeur full-stack et apprenti en Mastère Architecte Web (BAC+5) à la Digital School of Paris - Institut F2I.",
+			url: site,
+			image: new URL("/projects/PP2.jpeg", site).href,
+			email: "mailto:engongomo.emma27@gmail.com",
+			address: {
+				"@type": "PostalAddress",
+				addressLocality: "Cergy",
+				postalCode: "95000",
+				addressRegion: "Île-de-France",
+				addressCountry: "FR",
+			},
+			alumniOf: [
+				{ "@type": "CollegeOrUniversity", name: "Digital School of Paris - Institut F2I" },
+				{ "@type": "CollegeOrUniversity", name: "ICT University" },
+			],
+			knowsAbout: [
+				"Développement web full-stack",
+				"Architecture web",
+				"Next.js",
+				"React",
+				"TypeScript",
+				"JavaScript",
+				"Node.js",
+				"Prisma",
+				"PostgreSQL",
+				"Astro",
+				"Tailwind CSS",
+				"CI/CD",
+			],
+			sameAs: [
+				"https://www.linkedin.com/in/engongomo-emmanuel/",
+				"https://github.com/Emma781227",
+			],
+		},
+		hasPart: projects.map((p) => ({
+			"@type": "CreativeWork",
+			name: p.title,
+			url: new URL(`/projects/${p.slug}/`, site).href,
+		})),
+	},
+];
 ---
 
 <Layout
-	title="Engongomo Emmanuel - Architecte Web"
-	description="Portfolio de Engongomo Emmanuel, apprenti en Mastère Architecte Web spécialisé en développement fullstack, conception d'interfaces et solutions performantes."
+	title="Engongomo Emmanuel | Développeur Full-Stack & Architecte Web"
+	description="Portfolio d'Engongomo Emmanuel, développeur full-stack (Next.js, TypeScript, Prisma) et apprenti en Mastère Architecte Web en Île-de-France. Projets, parcours, compétences et contact."
+	type="profile"
+	jsonLd={jsonLd}
 >
 	<Header />
 	<main>

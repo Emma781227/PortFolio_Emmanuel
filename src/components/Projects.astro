@@ -3,7 +3,8 @@ import Section from './ui/Section.astro';
 import Card from './ui/Card.astro';
 import { projects } from '../data/projects';
 
-const categories = ['all', 'web', 'mobile'];
+// N'affiche que les filtres qui ont au moins un projet.
+const categories = ['all', ...(['web', 'mobile'] as const).filter((c) => projects.some((p) => p.category === c))];
 ---
 
 <Section 

@@ -10,7 +10,7 @@ Découvrez mon portfolio sur : **[https://port-folio-emmanuel.vercel.app/](https
 
 ## 👋 À propos
 
-Je suis **Engongomo Emmanuel**, apprenti en **Mastère Architecte Web (BAC+5)** à la Digital School of Paris – Institut F2I, spécialisé en développement full-stack, conception d'interfaces et solutions web performantes.
+Je suis **Engongomo Emmanuel**, développeur full-stack diplômé d'un **Mastère Architecte Web (BAC+5)** à la Digital School of Paris – Institut F2I. Je recherche actuellement un **CDI** de développeur full-stack.
 
 Ce dépôt contient le code source de mon portfolio personnel.
 

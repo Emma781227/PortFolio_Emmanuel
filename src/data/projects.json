@@ -299,40 +299,75 @@
   },
   {
     "slug": "biz-manager",
-    "title": "Biz Manager - Plateforme de création de boutique en ligne",
-    "description": "Plateforme de création de boutique en ligne permettant aux utilisateurs de créer et gérer leur propre boutique en ligne. Intégration de fonctionnalités de e-commerce avancées, gestion des stocks, et processus de paiement sécurisés.",
-    "image": "/projects/Acceuil_biz.png",
+    "title": "BizManager - Plateforme de boutique en ligne pour le commerce africain",
+    "description": "SaaS qui permet aux commerçants africains de créer leur boutique en ligne et de gérer produits, commandes, clients et paiements au même endroit. Leurs clients commandent directement sur WhatsApp, et les paiements se font par Mobile Money et Orange Money, en FCFA.",
+    "image": "/projects/bizmanager/accueil.png",
     "technologies": [
       "Next.js",
+      "TypeScript",
       "Prisma",
       "PostgreSQL",
+      "GeniusPay",
+      "Mobile Money",
+      "WhatsApp",
+      "PWA",
       "CI/CD",
-      "JavaScript",
       "MCP",
-      "Base de données"
+      "Vercel"
     ],
     "github": "https://github.com/Emma781227/BizManager",
-    "demo": "https://biz-manager-eta-umber.vercel.app/",
-    "demoLabel": "Marketplace",
+    "demo": "https://bizmanager.africa/",
+    "demoLabel": "Voir le site",
     "category": "web",
     "screenshots": [
       {
-        "name": "Espace commerçant",
-        "path": "/projects/Dashboard_biz.png"
+        "name": "Page d'accueil",
+        "path": "/projects/bizmanager/accueil.png"
+      },
+      {
+        "name": "Fonctionnalités",
+        "path": "/projects/bizmanager/fonctionnalites.png"
+      },
+      {
+        "name": "Tableau de bord et boutique publique",
+        "path": "/projects/bizmanager/apercu.png"
+      },
+      {
+        "name": "Pensé pour le commerce africain",
+        "path": "/projects/bizmanager/pourquoi.png"
+      },
+      {
+        "name": "Tarifs",
+        "path": "/projects/bizmanager/tarifs.png"
+      },
+      {
+        "name": "Version mobile",
+        "path": "/projects/bizmanager/mobile.png"
       }
     ],
     "detailedContent": {
-      "introduction": "BizManager est une application web mobile-first conçue pour aider les petits commerçants à digitaliser la gestion de leur activité.\n\n Le projet répond à un besoin concret : centraliser la gestion d’une boutique, des produits, des commandes, des clients et des paiements dans un seul outil, tout en proposant une boutique publique simple d’accès pour les clients.\n\n L’application repose sur deux espaces distincts : un espace commerçant privé pour piloter l’activité, et un espace client public permettant de consulter les produits et commander facilement via WhatsApp.",
+      "introduction": "**BizManager** est une plateforme **SaaS mobile-first** conçue pour aider les commerçants africains à digitaliser leur activité. Elle est en ligne sur **bizmanager.africa**.\n\nLe projet répond à un besoin concret : beaucoup de commerçants vendent déjà sur WhatsApp, Instagram ou Facebook, mais sans outil pour structurer leur activité. BizManager centralise la **boutique, les produits, les commandes, les clients et les paiements** dans un seul tableau de bord.\n\nL'application repose sur **deux faces** : un **espace commerçant** privé pour piloter l'activité, et une **boutique publique** accessible par un simple lien, où les clients parcourent le catalogue et **commandent sur WhatsApp**, sans application à installer ni compte à créer.",
       "features": [
-        "Espace commerçant sécurisé avec authentification, vérification email et réinitialisation du mot de passe.",
-        "Gestion complète de la boutique : informations, visuels, horaires et paramètres.",
-        "CRUD produits avec catégories, images, filtres et gestion du stock.",
-        "Gestion des clients et suivi des commandes avec statuts et paiements.",
-        "Dashboard commerçant avec indicateurs clés de performance.",
-        "Boutique publique accessible via un lien personnalisé.",
-        "Catalogue client avec recherche, filtres, fiche produit et checkout simplifié.",
-        "Commande client avec génération de message WhatsApp prérempli et référence de commande.",
-        "PWA installable sur mobile pour une expérience plus proche d’une application."
+        "Gestion de boutique :",
+        "  • Création de la boutique en ligne et gestion du catalogue (catégories, images, prix, stock)",
+        "  • Boutique publique partagée par un lien personnalisé",
+        "Commandes de bout en bout :",
+        "  • Suivi de chaque étape : création, confirmation, préparation et livraison",
+        "  • Confirmation de la livraison par code OTP",
+        "  • Commande client par message WhatsApp prérempli, avec référence de commande",
+        "Paiements :",
+        "  • Encaissement par Mobile Money et Orange Money via GeniusPay, ou par virement",
+        "  • Enregistrement des règlements en espèces",
+        "  • Suivi des paiements reçus, partiels et en attente",
+        "WhatsApp Business : partage du catalogue et relance des clients depuis le tableau de bord.",
+        "Tableau de bord :",
+        "  • Chiffre d'affaires, commandes en cours et panier moyen",
+        "  • Alertes automatiques sur les stocks faibles et les ruptures",
+        "  • Répartition des ventes par canal : WhatsApp, boutique en ligne, manuel",
+        "Multi-boutique et multi-équipe : plusieurs points de vente et collaborateurs invités avec des rôles et des permissions.",
+        "Abonnements : plans Starter (gratuit), Business et Premium, en FCFA, sans engagement.",
+        "Espace commerçant sécurisé : authentification, vérification de l'e-mail et réinitialisation du mot de passe.",
+        "PWA installable sur mobile pour une expérience proche d'une application."
       ],
       "technical": [
         {
@@ -341,32 +376,33 @@
             "**Next.js App Router**",
             "**TypeScript**",
             "**Prisma ORM**",
-            "**PostgreSQL**",
-            "**Vercel**",
-            "**Neon**"
+            "**PostgreSQL** (Neon)",
+            "**GeniusPay** (Mobile Money, Orange Money)",
+            "**Vercel**"
           ]
         },
         {
           "title": "Ce que ce projet démontre",
           "items": [
-            "Conception d’une application full-stack orientée produit.",
-            "Mise en place d’une architecture claire avec séparation entre espace privé et espace public.",
-            "Gestion d’authentification, logique métier, multi-tenant et flux de commande.",
-            "Déploiement en production avec gestion de base de données distante et variables d’environnement.",
+            "Conception d'un produit SaaS complet, de l'idée à la mise en production sur un nom de domaine dédié.",
+            "Architecture **multi-tenant** : plusieurs boutiques et plusieurs équipes, avec des rôles et des permissions.",
+            "Séparation claire entre l'espace commerçant privé et la boutique publique.",
+            "Intégration de paiements locaux (Mobile Money) et d'un flux de commande autour de WhatsApp.",
+            "Modèle économique par abonnements (Starter, Business, Premium).",
             "Approche mobile-first et PWA pour une meilleure accessibilité sur smartphone."
           ]
         },
         {
           "title": "Déploiement",
           "items": [
-            "Application déployée sur **Vercel**, base de données **PostgreSQL** hébergée sur **Neon**.",
+            "Application déployée sur **Vercel** et accessible sur **bizmanager.africa**.",
             "Gestion des variables d'environnement pour séparer développement et production."
           ]
         },
         {
           "title": "Objectif produit",
           "items": [
-            "Proposer un outil simple et concret pour des commerçants qui vendent déjà via WhatsApp, Instagram ou Facebook, mais qui ont besoin d’une solution plus structurée pour gérer leur activité."
+            "Proposer un outil simple et concret, pensé pour le franc CFA et les usages locaux, aux commerçants qui vendent déjà via WhatsApp, Instagram ou Facebook mais qui ont besoin d'une solution plus structurée pour gérer leur activité."
           ]
         }
       ]
